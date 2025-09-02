@@ -1,0 +1,155 @@
+<div id="output" name="output" width="1350" height="300">
+    <canvas id="myCanvas" width="1926" height="154"></canvas>
+    <script>
+
+        function checkCorrectOrder(json) {
+            let correctOrder = {}
+            let x = json.length
+            let i = 1
+
+            for(let i = 0; i < x; i++) {
+                let fame = i + 1
+                json.forEach(element => {
+                    if (element.step === fame) {
+                        correctOrder[i] = element
+                    }
+                });
+            }
+            if (Object.keys(correctOrder).length === x)
+                return correctOrder
+            else 
+                return 'JSON ERROR'
+        }
+
+        function capitalize(s){
+            return s.toLowerCase().replace( /\b./g, function(a){ return a.toUpperCase(); } );
+        }
+
+        function splitDescription(desc) {  
+            if (desc.includes('from')) {
+                return desc.split('from')
+            }
+
+            if (desc.includes('using')) {
+                return desc.split('using')
+            }
+
+            if (desc.includes('into')) {
+                return desc.split('into')
+            }
+
+            if (desc.includes('in')) {
+                return desc.split('in')
+            }
+        }
+        
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        const json_encoded = urlParams.get('json');
+        const json = JSON.parse(atob(json_encoded))
+
+        var canvas = document.getElementById('myCanvas');
+        var context = canvas.getContext('2d');
+
+        let { executionSteps } = json
+        executionSteps = checkCorrectOrder(executionSteps)
+
+        make_base()
+
+        function make_base() {
+            var backlength = Object.keys(executionSteps).length + 3
+            var imageObj = new Image();
+                // create a switch statement to handle the various flow size changes.
+                if (executionSteps !== 'JSON ERROR') {
+                    imageObj.src = `./background-new${backlength}.png`;
+                }
+
+                imageObj.onload = function () {
+                    context.drawImage(imageObj, 0, 0);
+                    const largeFont = '14pt Calibri'
+                    const smallFont = '12pt Calibri'
+                    if (executionSteps === 'JSON ERROR') {
+                            context.font = '24pt Calibri'
+                            context.fillStyle = 'black';
+                            context.fillText('JSON ERROR', 450, 58)
+                    } else {
+                        context.font = largeFont
+                        context.fillStyle = 'black';
+                        // defaults start
+                        context.fillText('Start', 60, 75)
+                        context.fillText('Spark Submit', 234, 75)
+                        context.fillText('End', (backlength === 10) ? 1808 : (backlength === 9) ? 1615 : (backlength === 8) ? 1425 : (backlength === 7) ? 1235 : (backlength === 6) ? 1040 : (backlength === 5) ? 850 : 660, 75)
+                        
+
+                        // step defaults
+                        const step1 = splitDescription(executionSteps[0].description)
+                        context.fillStyle = executionSteps[0].color ? executionSteps[0].color : 'black';
+                        context.fillText(capitalize(step1[0]), 450, 58)
+                        context.font = smallFont
+                        context.fillText(step1[1] ? step1[1] : '', 450, 95)
+
+                        if (executionSteps[1]) {
+                            const step2 = splitDescription(executionSteps[1].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[1].color ? executionSteps[1].color : 'black';
+                            context.fillText(capitalize(step2[0]), 618, 58)
+                            context.font = smallFont
+                            context.fillText(step2[1] ? step2[1] : '', 625, 95)
+                        }
+
+                        if (executionSteps[2]) {
+                            const step3 = splitDescription(executionSteps[2].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[2].color ? executionSteps[2].color : 'black';
+                            context.fillText(capitalize(step3[0]), 825, 58)
+                            context.font = smallFont
+                            context.fillText(step3[1] ? step3[1] : '', 820, 95)
+                        }
+
+                        if (executionSteps[3]) {
+                            const step4 = splitDescription(executionSteps[3].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[3].color ? executionSteps[3].color : 'black';
+                            context.fillText(capitalize(step4[0]), 1025, 58)
+                            context.font = smallFont
+                            context.fillText(step4[1] ? step4[1] : '', 1015, 95)
+                        }
+
+                        if (executionSteps[4]) {
+                            const step5 = splitDescription(executionSteps[4].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[4].color ? executionSteps[4].color : 'black';
+                            context.fillText(capitalize(step5[0]), 1195, 58)
+                            context.font = smallFont
+                            context.fillText(step5[1] ? step5[1] : '', 1200, 95)
+                        }
+
+                        if (executionSteps[5]) {
+                            const step6 = splitDescription(executionSteps[5].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[5].color ? executionSteps[5].color : 'black';
+                            context.fillText(capitalize(step6[0]), 1405, 58)
+                            context.font = smallFont
+                            context.fillText(step6[1] ? step6[1] : '', 1415, 95)
+                        }
+
+                        if (executionSteps[6]) {
+                            const step7 = splitDescription(executionSteps[6].description)
+                            context.font = largeFont
+                            context.fillStyle = executionSteps[6].color ? executionSteps[6].color : 'black';
+                            context.fillText(capitalize(step7[0]), 1595, 58)
+                            context.font = smallFont
+                            context.fillText(step7[1] ? step7[1] : '', 1610, 95)
+                        }
+                    }
+                    
+                    const base64Canvas = canvas.toDataURL("image/png")
+
+                    console.log(base64Canvas)
+                    return (base64Canvas)
+                }
+            
+        }
+    </script>
+
+</div>

@@ -1,0 +1,109 @@
+<style>
+    .button {
+        border: 1px solid #666;
+        padding: 0px 4px;
+        background-color: #ccc;
+    }
+</style>
+
+<form method="post" id="formE" action="./index.html">
+    <textarea id="json" rows="20" cols="120">
+{
+    "executionSteps": [
+    {
+        "step": 1,
+        "description": "Read data from MongoDB",
+        "sqlQuery": "db.providersAll.find()",
+        "input": "providersAll collection in MongoDB",
+        "output": "Data from providersAll collection",
+        "color": "steelblue"
+    },
+    {
+        "step": 2,
+        "description": "Transform data using DataFrame API",
+        "sqlQuery": "SELECT individualConsumerId, individualFirstNm, individualLastNm,... FROM providersAll",
+        "input": "Data from providersAll collection",
+        "output": "Transformed data",
+        "color": "teal"
+    },
+    {
+        "step": 3,
+        "description": "Filter data using DataFrame API",
+        "sqlQuery": "SELECT individualConsumerId, individualFirstNm, individualLastNm,... FROM providersAll WHERE individualConsumerId IN (list of IDs)",
+        "input": "Transformed data",
+        "output": "Filtered data",
+        "color": "green"
+    },
+    {
+        "step": 4,
+        "description": "Map data using DataFrame API",
+        "sqlQuery": "SELECT individualConsumerId, individualFirstNm, individualLastNm,... FROM providersAll WHERE individualConsumerId IN (list of IDs) AND individualFirstNm IS NOT NULL AND individualLastNm IS NOT NULL",
+        "input": "Filtered data",
+        "output": "Mapped data",
+        "color": "red"
+    },
+    {
+        "step": 5,
+        "description": "Aggregate data using DataFrame API",
+        "sqlQuery": "SELECT individualConsumerId, COUNT(*) AS count, SUM(individualFirstNm) AS sum_first_nm, SUM(individualLastNm) AS sum_last_nm,... FROM providersAll WHERE individualConsumerId IN (list of IDs) AND individualFirstNm IS NOT NULL AND individualLastNm IS NOT NULL GROUP BY individualConsumerId",
+        "input": "Mapped data",
+        "output": "Aggregated data"
+    },
+    {
+        "step": 6,
+        "description": "Load data into Hive",
+        "sqlQuery": "INSERT INTO customer_details_2 VALUES ('loadedTime','startTime', 'prv/cust')",
+        "input": "Aggregated data",
+        "output": "Data loaded into customer_details_2 table in Hive"
+    },
+    {
+        "step": 7,
+        "description": "Store data in Hive",
+        "sqlQuery": "INSERT INTO customer_details_1 SELECT * FROM customer_details_2",
+        "input": "Data loaded into customer_details_2 table in Hive",
+        "output": "Data stored in customer_details_1 table in Hive",
+        "color": "purple"
+    }]
+}</textarea><br /><br />
+    <input id="base64" type="text" value="base64" size="100" /> &nbsp; <span onclick="copyBase64()"
+        class="button">Copy</span><br /><br />
+    <button type="submit">Submit</button>
+</form>
+<span id="generated">image</span>
+
+<script>
+    function copyBase64() {
+        const input = document.querySelector("input")
+        input.select()
+        navigator.clipboard.writeText(input.value)
+        alert(`base64 code copied`)
+        // console.log(input.value)
+    }
+
+    formE.addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById('base64').value = ``
+        let json = JSON.parse(document.getElementById('json').value)
+        //let base_url = `https://image-generator-il2v.onrender.com`
+        let base_url = `http://localhost:8900`
+        fetch(`${base_url}/drawImage`, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(json)
+        })
+            .then(response => response.json())
+            .then(res => {
+                if (res.image !== 'JSON ERROR') {
+                    document.getElementById('base64').value = `${res.image}`
+                    document.getElementById('generated').innerHTML = `<img src=${res.image} width="1200" />`
+                } else {
+                    document.getElementById('generated').innerHTML = `There was an error with your JSON`
+                }
+            })
+    });
+
+
+</script>
